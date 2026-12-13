@@ -8,8 +8,10 @@ import rego.v1
 
 is_tf(path) if endswith(lower(path), ".tf")
 
+# Bodies may nest braces six deep: a jsonencode policy puts Statement, Condition
+# and Bool objects inside the resource block.
 resource_blocks(content, type) := out if {
-	pattern := sprintf(`(?s)resource\s+"%s"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?\}`, [type])
+	pattern := sprintf(`(?s)resource\s+"%s"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*\})*?\}`, [type])
 	blocks := regex.find_n(pattern, content, -1)
 	out := [r |
 		some b in blocks
@@ -28,7 +30,7 @@ resources(type) := out if {
 }
 
 data_blocks(content, type) := out if {
-	pattern := sprintf(`(?s)data\s+"%s"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?\}`, [type])
+	pattern := sprintf(`(?s)data\s+"%s"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*\})*?\}`, [type])
 	blocks := regex.find_n(pattern, content, -1)
 	out := [r |
 		some b in blocks
