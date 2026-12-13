@@ -37,12 +37,27 @@ _matches_bucket(bucket_entry, bucket_ref) if {
 	bucket_ref.Ref == bucket_entry.logical_id
 }
 
+# The YAML short form !Ref LogBucket reaches the rule as the bare string.
+_matches_bucket(bucket_entry, bucket_ref) if {
+	is_string(bucket_ref)
+	bucket_ref == bucket_entry.logical_id
+}
+
+# CloudFormation accepts the condition value as a boolean or as the string
+# "false" (the form most templates quote), so both count.
+_is_false(v) if v == false
+
+_is_false(v) if {
+	is_string(v)
+	lower(v) == "false"
+}
+
 _related_actions := {"s3:GetObject", "s3:*", "*"}
 
 _specifies_secure_transport(statement) if {
 	vals := _as_array(statement.Condition.Bool["aws:SecureTransport"])
 	some v in vals
-	v == false
+	_is_false(v)
 	statement.Effect == "Deny"
 	actions := _as_array(statement.Action)
 	some a in actions
